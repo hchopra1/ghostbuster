@@ -1,12 +1,50 @@
-# GhostBuster
+# GhostBuster 👻
 
-Insurance directories are full of "ghost" providers who aren't really taking patients. GhostBuster
-checks the listings, has an AI assistant call the rest, compares the earliest opening to California's
-timely-access deadlines, and builds an evidence packet when the plan falls short. SanD Hacks Fall 2026.
+**An AI agent that calls insurance-listed providers for you, so you don't have to prove the system failed you.**
 
-**Team: read [CLAUDE.md](CLAUDE.md) first** (ownership, git rules, contracts).
+Insurance provider directories are full of **"ghost" listings**: providers who are listed but aren't taking
+patients, have moved, or never answer. California's timely-access rules require state-regulated plans to offer
+appointments within set deadlines, but today the patient has to prove the failure by calling office after office.
+GhostBuster does that legwork and builds the evidence.
+
+Built in one weekend by a 4-person team at **SanD Hacks Fall 2026 (UC San Diego)**.
+
+![GhostBuster results while the AI agent is calling](docs/screenshots/03-results-mid-call.png)
+
+## How it works
+1. **Search:** insurer, plan type, ZIP, specialty, new or follow-up visit.
+2. **Find ghosts:** pull the listed providers and cross-check their public profiles. Listed but not accepting = ghost.
+3. **AI calls:** with the user's permission, a voice agent calls the remaining offices and asks for the earliest
+   new-patient opening with that plan. It says it's an AI assistant in its first sentence.
+4. **Check the law:** convert the answer to business days and compare it to the legal deadline for that specialty.
+5. **Result:** a provider who can see you in time, or an **evidence packet**: call log, a letter to the insurer
+   requesting timely care, a member-services script, and DMHC complaint info.
+
+| Ending A: someone is available | Ending B: evidence packet |
+|---|---|
+| ![Ending A](docs/screenshots/04-ending-a.png) | ![Ending B](docs/screenshots/05-ending-b.png) |
+
+**Stack:** FastAPI (Python) · Next.js + Tailwind + TypeScript · Neon Postgres · Bright Data · NPI Registry ·
+ElevenLabs Conversational AI + Twilio · Gemini
+
+## My role (Hardik Chopra)
+I owned the **AI calling** and the **legal-deadline engine**:
+- **AI voice agent** (`backend/calls/`): outbound calls through ElevenLabs Conversational AI and Twilio, with the
+  provider's name, plan and visit type passed to the agent for each call. Busy lines, voicemail and API errors all
+  resolve to "no answer" with a watchdog timeout, so a live demo never hangs.
+- **Transcript extraction** (`backend/calls/webhook.py`): a post-call webhook parses the transcript, and Gemini
+  pulls out the earliest appointment date the office offered.
+- **Rules engine** (`backend/rules/`): legal appointment deadlines per specialty and visit type, business-day
+  math, and the check that marks each provider as meeting or missing the deadline. Covered by tests.
+- **Safety by design:** the agent can only dial the team's verified test phones and refuses any other number,
+  so it can never call a real office. It discloses that it's an AI in its first sentence.
+
+**Team:** [Ivan Xie](https://github.com/ivanxie0) (scraper, ghost check, database) · Aryan (frontend, API, packet) ·
+Jai (legal research, packet text, demo) · Hardik (calls, rules). Original repo:
+[ivanxie0/ghostbuster](https://github.com/ivanxie0/ghostbuster).
+
 Docs: [ARCHITECTURE](docs/ARCHITECTURE.md) · [DATA_CONTRACT](docs/DATA_CONTRACT.md) · [API](docs/API.md) ·
-[RULES](docs/RULES.md) · [TASKS](docs/TASKS.md) · [DEMO](docs/DEMO.md) · [PITCH](docs/PITCH.md)
+[RULES](docs/RULES.md) · [DEMO](docs/DEMO.md) · [PITCH](docs/PITCH.md)
 
 ## Prerequisites
 - **Python 3.12** (`.python-version`; 3.11–3.13 supported — pins verified on 3.11 and 3.14), Node 20+ (tested on 24), npm, make
@@ -17,7 +55,7 @@ Docs: [ARCHITECTURE](docs/ARCHITECTURE.md) · [DATA_CONTRACT](docs/DATA_CONTRACT
 
 ## Setup (once)
 ```bash
-git clone https://github.com/ivanxie0/ghostbuster.git && cd ghostbuster
+git clone https://github.com/hchopra1/ghostbuster.git && cd ghostbuster
 ```
 ```bash
 make setup
