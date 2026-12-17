@@ -39,8 +39,8 @@ I owned the **AI calling** and the **legal-deadline engine**:
 - **Safety by design:** the agent can only dial the team's verified test phones and refuses any other number,
   so it can never call a real office. It discloses that it's an AI in its first sentence.
 
-**Team:** [Ivan Xie](https://github.com/ivanxie0) (scraper, ghost check, database) · Aryan (frontend, API, packet) ·
-Jai (legal research, packet text, demo) · Hardik (calls, rules). Original repo:
+**Team:** [Ivan Xie](https://github.com/ivanxie0) (scraper, ghost check, database) · Aryan Khanna (frontend, API, packet) ·
+Jaideep Gorijuvalu (legal research, packet text, demo) · Hardik (calls, rules). Original repo:
 [ivanxie0/ghostbuster](https://github.com/ivanxie0/ghostbuster).
 
 Docs: [ARCHITECTURE](docs/ARCHITECTURE.md) · [DATA_CONTRACT](docs/DATA_CONTRACT.md) · [API](docs/API.md) ·
